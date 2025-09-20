@@ -19,10 +19,10 @@ use crate::{
 /// response data of the openid issuer after login
 #[derive(Debug, Deserialize)]
 pub struct OidcQuery {
-    code: String,
-    state: String,
+    pub code: String,
+    pub state: String,
     #[allow(dead_code)]
-    session_state: Option<String>,
+    pub session_state: Option<String>,
 }
 
 #[tracing::instrument(skip(oidcclient), err)]
@@ -32,7 +32,6 @@ pub async fn handle_oidc_redirect<AC: AdditionalClaims>(
     State(config): State<Config>,
     Query(query): Query<OidcQuery>,
 ) -> Result<impl axum::response::IntoResponse, HandlerError> {
-    
     tracing::debug!("start handling oidc redirect");
 
     let mut login_session: OidcSession<AC> = session
@@ -103,7 +102,7 @@ pub async fn handle_oidc_redirect<AC: AdditionalClaims>(
 /// another user's.
 /// Returns `Ok` when access token is valid
 #[tracing::instrument(skip_all, err)]
-fn validate_access_token_hash<AC: AdditionalClaims>(
+pub fn validate_access_token_hash<AC: AdditionalClaims>(
     id_token: &IdToken<AC>,
     id_token_verifier: IdTokenVerifier<CoreJsonWebKey>,
     access_token: &AccessToken,

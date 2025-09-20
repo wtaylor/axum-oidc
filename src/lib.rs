@@ -20,9 +20,9 @@ use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
 pub mod builder;
 pub mod error;
-mod extractor;
-mod handler;
-mod middleware;
+pub mod extractor;
+pub mod handler;
+pub mod middleware;
 
 pub use extractor::{OidcAccessToken, OidcClaims, OidcRpInitiatedLogout, OidcUserClaims};
 pub use handler::handle_oidc_redirect;
@@ -38,7 +38,7 @@ pub trait AdditionalClaims:
 {
 }
 
-type OidcTokenResponse<AC> = StandardTokenResponse<
+pub type OidcTokenResponse<AC> = StandardTokenResponse<
     IdTokenFields<
         AC,
         EmptyExtraTokenFields,
@@ -56,7 +56,7 @@ pub type IdToken<AZ> = openidconnect::IdToken<
     CoreJwsSigningAlgorithm,
 >;
 
-type Client<
+pub type Client<
     AC,
     HasAuthUrl = EndpointSet,
     HasDeviceAuthUrl = EndpointNotSet,
@@ -104,12 +104,12 @@ pub type BoxError = Box<dyn std::error::Error + Send + Sync>;
 /// OpenID Connect Client
 #[derive(Clone)]
 pub struct OidcClient<AC: AdditionalClaims> {
-    scopes: Vec<Box<str>>,
-    client_id: ClientId,
-    client: Client<AC>,
-    http_client: reqwest::Client,
-    end_session_endpoint: Option<Uri>,
-    auth_context_class: Option<Box<str>>,
+    pub scopes: Vec<Box<str>>,
+    pub client_id: ClientId,
+    pub client: Client<AC>,
+    pub http_client: reqwest::Client,
+    pub end_session_endpoint: Option<Uri>,
+    pub auth_context_class: Option<Box<str>>,
 }
 
 /// an empty struct to be used as the default type for the additional claims generic
@@ -121,20 +121,20 @@ impl openidconnect::AdditionalClaims for EmptyAdditionalClaims {}
 /// oidc session
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(bound = "AC: Serialize + DeserializeOwned")]
-struct OidcSession<AC: AdditionalClaims> {
-    nonce: Nonce,
-    csrf_token: CsrfToken,
-    pkce_verifier: PkceCodeVerifier,
-    authenticated: Option<AuthenticatedSession<AC>>,
-    refresh_token: Option<RefreshToken>,
-    redirect_url: Box<str>,
+pub struct OidcSession<AC: AdditionalClaims> {
+    pub nonce: Nonce,
+    pub csrf_token: CsrfToken,
+    pub pkce_verifier: PkceCodeVerifier,
+    pub authenticated: Option<AuthenticatedSession<AC>>,
+    pub refresh_token: Option<RefreshToken>,
+    pub redirect_url: Box<str>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(bound = "AC: Serialize + DeserializeOwned")]
-struct AuthenticatedSession<AC: AdditionalClaims> {
-    id_token: IdToken<AC>,
-    access_token: AccessToken,
+pub struct AuthenticatedSession<AC: AdditionalClaims> {
+    pub id_token: IdToken<AC>,
+    pub access_token: AccessToken,
 }
 
 /// additional metadata that is discovered on client creation via the
